@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Golferty - Daily Golf Leaderboard Game</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== Start page: shown first, Play button reveals the game ===== -->
+  <section id="start-screen" class="start-screen">
+    <div class="start-card">
+      <div class="start-flag" aria-hidden="true">⛳</div>
+      <h1 class="start-title">Golferty</h1>
+      <p class="start-tagline">5 guesses to guess the major winner.</p>
+      <p class="start-subtitle">Wrong guesses reveal clues.</p>
+
+      <button id="play-button" class="start-play-button">Play</button>
+      <button id="start-help-button" class="start-secondary-button">How to play</button>
+      <!-- Placeholder: login isn't built yet -->
+      <button id="login-button" class="start-secondary-button">Log in</button>
+
+      <div class="start-info">
+        <p id="start-date" class="start-date"></p>
+        <p id="start-puzzle-number" class="start-puzzle-number"></p>
+        <p class="start-byline">Edited by Akira Ransi</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Top bar: title + menu buttons ===== -->
+  <header id="game-header" class="top-bar" hidden>
+    <div class="top-bar-left">
+      <!-- TEMPORARY: back to start page while testing. Delete this button (and its code in game.js) for the final version -->
+      <button id="home-button" class="icon-button" aria-label="Back to start page">⌂</button>
+      <button id="help-button" class="icon-button" aria-label="How to play">?</button>
+    </div>
+    <h1 class="game-title">Golferty</h1>
+    <button id="stats-button" class="icon-button" aria-label="Statistics">📊</button>
+  </header>
+
+  <main id="game-area" class="game-area" hidden>
+
+    <!-- Shows "Puzzle November 17, 2026" or "Practice round" -->
+    <div class="puzzle-label-row">
+      <span id="puzzle-label"></span>
+      <button id="mode-button" class="text-button">Practice</button>
+    </div>
+
+    <!-- ===== The clue banner above the leaderboard ===== -->
+    <section class="clue-banner">
+      <div class="clue-item">
+        <span class="clue-heading">Year</span>
+        <span id="clue-year" class="clue-value"></span>
+      </div>
+      <div class="clue-item">
+        <span class="clue-heading">Winning score</span>
+        <span id="clue-winning-score" class="clue-value"></span>
+      </div>
+      <div class="clue-item clue-item-wide">
+        <span class="clue-heading">Tournament</span>
+        <span id="clue-tournament" class="clue-value"></span>
+      </div>
+      <div class="clue-item clue-item-wide">
+        <span class="clue-heading">Course</span>
+        <span id="clue-course" class="clue-value"></span>
+      </div>
+    </section>
+
+    <!-- ===== The leaderboard itself (rows are added by game.js) ===== -->
+    <section class="leaderboard">
+      <div class="leaderboard-header">
+        <span>Pos</span>
+        <span>Player</span>
+        <span>Ctry</span>
+        <span>To par</span>
+      </div>
+      <div id="leaderboard-rows"></div>
+    </section>
+
+    <!-- Tells the player what the next wrong guess will unlock -->
+    <p id="next-clue-text" class="next-clue-text"></p>
+
+    <!-- ===== Guess input with autocomplete ===== -->
+    <section id="guess-section" class="guess-section">
+      <div class="guess-input-wrapper">
+        <input
+          id="guess-input"
+          type="text"
+          placeholder="Who won? Type any player…"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <ul id="suggestion-list" class="suggestion-list" hidden></ul>
+      </div>
+      <button id="guess-button" class="primary-button">Guess</button>
+    </section>
+
+    <!-- Appears when the typed name looks like a misspelling -->
+    <section id="did-you-mean" class="did-you-mean" hidden>
+      <p class="did-you-mean-title">Did you mean…</p>
+      <div id="did-you-mean-buttons" class="did-you-mean-buttons"></div>
+    </section>
+
+    <!-- Remaining guesses as little dots -->
+    <div id="guess-dots" class="guess-dots"></div>
+
+    <!-- List of wrong guesses so far -->
+    <ul id="guess-history" class="guess-history"></ul>
+
+    <!-- Shown when the game ends (on the page, below the board) -->
+    <section id="end-panel" class="end-panel" hidden>
+      <p id="end-message" class="end-message"></p>
+      <p id="end-note" class="end-note"></p>
+      <div class="end-buttons">
+        <button id="share-button" class="primary-button">Share result</button>
+        <button id="end-stats-button" class="secondary-button">Stats</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== Footer links (placeholders, shown on start page and play page) ===== -->
+  <footer class="site-footer">
+    <button class="footer-link" data-page="About">About</button>
+    <button class="footer-link" data-page="Contact">Contact</button>
+    <button class="footer-link" data-page="FAQ">FAQ</button>
+    <button class="footer-link" data-page="Terms of Service">Terms of Service</button>
+    <button class="footer-link" data-page="Privacy Policy">Privacy Policy</button>
+    <button class="footer-link" data-page="Cookie Policy">Cookie Policy</button>
+  </footer>
+
+  <!-- ===== Pop-up: About ===== -->
+  <div id="about-modal" class="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" data-close="about-modal" aria-label="Close">×</button>
+      <h2>About</h2>
+      <p>Golferty is a daily game where you guess the winner of a golf major from a leaderboard that reveals one row at a time. Each day you get one event to figure out, with a new one added as the project grows.</p>
+      <p>The results come from Wikipedia, which I compile by hand. Mistakes happen, so if you spot one, please let me know at [email or GitHub link].</p>
+      <p>I'm Akira Ransi, a Division I golfer and college student who loves golf and building small web projects. I made this to combine the two and to practice building something people can actually use.</p>
+      <p>Golferty is not affiliated with, endorsed by, or sponsored by any golf tournament, tour, or organization. Tournament names are used for identification only.</p>
+    </div>
+  </div>
+
+  <!-- ===== Pop-up: FAQ ===== -->
+  <div id="faq-modal" class="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" data-close="faq-modal" aria-label="Close">×</button>
+      <h2>FAQ</h2>
+
+      <h3 class="modal-heading">What is Golferty?</h3>
+      <p>Golferty is a daily game where you guess the winner of a golf major. The leaderboard reveals more rows with each wrong guess, so you can guess early or wait for more clues.</p>
+
+      <h3 class="modal-heading">Is this an official game?</h3>
+      <p>No. Golferty is not affiliated with, endorsed by, or sponsored by any golf tournament, tour, or organization. Tournament names are used only to identify the events.</p>
+
+      <h3 class="modal-heading">When does the next leaderboard come out?</h3>
+      <p>A new puzzle is posted every day at midnight your local time. Check back then.</p>
+
+      <h3 class="modal-heading">How do I play?</h3>
+      <p>Each day you get one event. Guess the winner, and the leaderboard reveals more rows as you go. You get 5 guesses, and your result is recorded when the game ends.</p>
+
+      <h3 class="modal-heading">Can I play past puzzles?</h3>
+      <p>No. Daily puzzles are available only on the day they're posted. You can play as many Practice rounds as you like, but those don't count toward your stats.</p>
+
+      <h3 class="modal-heading">I found an error. How do I report it?</h3>
+      <p>Thanks for catching it. Contact me at [email or GitHub link] with the event name and what looks wrong.</p>
+
+      <h3 class="modal-heading">How do I share my result?</h3>
+      <p>When you finish, tap "Share result." It copies a short summary you can paste anywhere, without revealing the answer to your friends.</p>
+    </div>
+  </div>
+
+  <!-- ===== Pop-up: Terms of Service (mock text, have it reviewed before launch) ===== -->
+  <div id="terms-modal" class="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" data-close="terms-modal" aria-label="Close">×</button>
+      <h2>Terms of Service</h2>
+      <p class="modal-updated">Last updated: November 18, 2026</p>
+
+      <h3 class="modal-heading">1. Acceptance of These Terms</h3>
+      <p>By visiting or using Golferty at [website URL] (the “Site”), you agree to these Terms of Service. If you don’t agree, please don’t use the Site.</p>
+
+      <h3 class="modal-heading">2. About the Site</h3>
+      <p>Golferty is a free, daily guessing game about golf major championships. The Site is operated by Akira Ransi as a personal project. It is provided for entertainment only.</p>
+
+      <h3 class="modal-heading">3. No Affiliation</h3>
+      <p>Golferty is not affiliated with, endorsed by, or sponsored by any golf tournament, tour, sanctioning body, or organization. Tournament names and related marks are used only to identify the events covered by the game. All trademarks belong to their respective owners.</p>
+
+      <h3 class="modal-heading">4. Accuracy of Information</h3>
+      <p>Results and leaderboard data are compiled from Wikipedia and entered by hand. We do our best to keep it accurate, but errors can happen. The Site is not a source of official results, and you should check official sources for anything important.</p>
+
+      <h3 class="modal-heading">5. Use of the Site</h3>
+      <p>You may use the Site for personal, non-commercial purposes. You agree not to:</p>
+      <ul>
+        <li>Attempt to interfere with or disrupt the Site or its servers</li>
+        <li>Copy, scrape, or redistribute the Site’s data in bulk without permission</li>
+        <li>Use the Site in any way that violates applicable law</li>
+      </ul>
+
+      <h3 class="modal-heading">6. Intellectual Property</h3>
+      <p>The Site’s code, design, and original text are owned by Akira Ransi and may be used under the license in the project’s repository [license name, if any]. Golf tournament names, logos, and trademarks belong to their owners and are not licensed to you by this Site.</p>
+
+      <h3 class="modal-heading">7. Data and Accounts</h3>
+      <p>Golferty does not require an account and does not collect personal information. Game progress and statistics are stored locally in your browser. Clearing your browser data may erase them. If this changes, we will update these Terms and our Privacy Policy.</p>
+
+      <h3 class="modal-heading">8. Links to Other Websites</h3>
+      <p>The Site may link to third-party websites. We aren’t responsible for their content or practices, and visiting them is at your own risk.</p>
+
+      <h3 class="modal-heading">9. Disclaimer of Warranties</h3>
+      <p>The Site is provided “as is” and “as available,” without warranties of any kind, express or implied. We don’t guarantee that the Site will be uninterrupted, error-free, or always available.</p>
+
+      <h3 class="modal-heading">10. Limitation of Liability</h3>
+      <p>To the fullest extent permitted by law, Akira Ransi will not be liable for any indirect, incidental, or consequential damages arising from your use of the Site. Your sole remedy for dissatisfaction with the Site is to stop using it.</p>
+
+      <h3 class="modal-heading">11. Changes to These Terms</h3>
+      <p>We may update these Terms from time to time. The “Last updated” date shows when the current version took effect. Continued use of the Site after changes means you accept the updated Terms.</p>
+
+      <h3 class="modal-heading">12. Governing Law</h3>
+      <p>These Terms are governed by the laws of the State of California, without regard to conflict-of-law rules.</p>
+
+      <h3 class="modal-heading">13. Contact</h3>
+      <p>Questions about these Terms can be sent to [email address].</p>
+    </div>
+  </div>
+
+  <!-- ===== Pop-up: Privacy Policy (mock text, have it reviewed before launch) ===== -->
+  <div id="privacy-modal" class="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" data-close="privacy-modal" aria-label="Close">×</button>
+      <h2>Privacy Policy</h2>
+      <p class="modal-updated">Last updated: November 18, 2026</p>
+
+      <p>This Privacy Policy explains what information Golferty (“the Site,” at [website URL]) collects and how it’s used. Golferty is a personal project run by Akira Ransi.</p>
+
+      <h3 class="modal-heading">1. Information We Collect</h3>
+      <p>Golferty is designed to collect as little information as possible:</p>
+      <ul>
+        <li><strong>No accounts.</strong> You don’t need to sign up, log in, or give us your name or email to play.</li>
+        <li><strong>No personal information.</strong> We don’t ask for, store, or sell personal information.</li>
+        <li><strong>Game data stored on your device.</strong> Your game progress, guesses, and statistics (such as played count and streaks) are saved in your browser’s local storage. This data stays on your device. We can’t access it, and clearing your browser data will erase it.</li>
+        <li><strong>Information you send us.</strong> If you email us, we receive your email address and whatever you include in the message. We use it only to reply to you.</li>
+      </ul>
+
+      <h3 class="modal-heading">2. Information Collected by Our Hosting Provider</h3>
+      <p>The Site is hosted by [hosting provider, e.g., Netlify or Vercel]. When you visit, the provider may automatically record standard server information such as your IP address, browser type, and the pages requested. We don’t control these logs, and they’re handled under the provider’s own privacy policy: [link to provider’s privacy policy].</p>
+
+      <h3 class="modal-heading">3. Analytics, Advertising, and Cookies</h3>
+      <p>Golferty doesn’t currently use analytics tools, advertising networks, or tracking cookies. If this changes, we’ll update this policy and, where required, ask for your consent before setting non-essential cookies.</p>
+
+      <h3 class="modal-heading">4. How We Use Information</h3>
+      <p>We use information only to:</p>
+      <ul>
+        <li>Run and improve the Site</li>
+        <li>Respond to messages you send us</li>
+        <li>Comply with the law, if required</li>
+      </ul>
+      <p>We don’t sell, rent, or share personal information.</p>
+
+      <h3 class="modal-heading">5. Third-Party Links</h3>
+      <p>The Site may link to other websites, such as tournament pages or data sources. Those sites have their own privacy practices, which we don’t control. Please review their policies before sharing information with them.</p>
+
+      <h3 class="modal-heading">6. Children’s Privacy</h3>
+      <p>Golferty is not directed to children under 13, and we don’t knowingly collect personal information from children. If you believe a child has sent us personal information, contact us and we’ll delete it.</p>
+
+      <h3 class="modal-heading">7. Data Security</h3>
+      <p>Since we don’t collect personal information, there’s little to protect. Game data stays on your device. Our hosting provider uses HTTPS to encrypt traffic between your browser and the Site. No method of transmission or storage is completely secure.</p>
+
+      <h3 class="modal-heading">8. Your Choices</h3>
+      <ul>
+        <li>You can clear your game data at any time through your browser’s settings.</li>
+        <li>You can email us to ask what information we hold about you, which is likely none beyond the contents of a message you sent.</li>
+      </ul>
+
+      <h3 class="modal-heading">9. Changes to This Policy</h3>
+      <p>We may update this policy from time to time. The “Last updated” date shows when the current version took effect.</p>
+
+      <h3 class="modal-heading">10. Contact</h3>
+      <p>Questions about this policy can be sent to [email address].</p>
+    </div>
+  </div>
+
+  <!-- ===== Pop-up: Contact (fill in the [email address] and [GitHub link] placeholders) ===== -->
+  <div id="contact-modal" class="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" data-close="contact-modal" aria-label="Close">×</button>
+      <h2>Contact</h2>
+      <p>Thanks for playing Golferty. I’d like to hear from you if you have feedback, spot a data error, or run into a bug.</p>
+
+      <h3 class="modal-heading">Found a wrong result or missing event?</h3>
+      <p>Email [email address] with the event name and what looks wrong. Include a link to the source if you have one, so I can check it quickly.</p>
+
+      <h3 class="modal-heading">Ran into a bug?</h3>
+      <p>Email [email address] or open an issue at [GitHub link]. Please include your device, browser, and what you were doing when the problem happened.</p>
+
+      <h3 class="modal-heading">Have a suggestion or question?</h3>
+      <p>Send it to [email address]. I read every message, though replies may take a few days.</p>
+
+      <p>Please don’t send personal information. You don’t need to share your name, address, or account details to contact me. Messages are used only to respond to you and improve the game.</p>
+    </div>
+  </div>
+
+  <!-- ===== Pop-up: How to play ===== -->
+  <div id="help-modal" class="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" data-close="help-modal" aria-label="Close">×</button>
+      <h2>How to play</h2>
+      <p>Guess the <strong>winner</strong> of a men's major championship from its final leaderboard. You get <strong>5 guesses</strong>.</p>
+      <p>Every wrong guess reveals more of the leaderboard:</p>
+      <ol class="clue-order-list">
+        <li>Start: the year and the winning score</li>
+        <li>Places 5–10</li>
+        <li>The tournament and course</li>
+        <li>Places 2–4</li>
+        <li>The winner's country and initials</li>
+      </ol>
+      <p>Type any player's name. If it looks like a typo, you'll be asked who you meant before it counts.</p>
+      <p>A new puzzle every day at midnight. Practice rounds don't count toward your stats.</p>
+    </div>
+  </div>
+
+  <!-- ===== Pop-up: Statistics ===== -->
+  <div id="stats-modal" class="modal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" data-close="stats-modal" aria-label="Close">×</button>
+      <h2>Statistics</h2>
+      <div class="stats-row">
+        <div class="stat-box"><span id="stat-played" class="stat-number">0</span><span class="stat-label">Played</span></div>
+        <div class="stat-box"><span id="stat-win-percent" class="stat-number">0</span><span class="stat-label">Win %</span></div>
+        <div class="stat-box"><span id="stat-current-streak" class="stat-number">0</span><span class="stat-label">Streak</span></div>
+        <div class="stat-box"><span id="stat-max-streak" class="stat-number">0</span><span class="stat-label">Best</span></div>
+      </div>
+      <h3>Guess distribution</h3>
+      <div id="distribution-bars" class="distribution-bars"></div>
+      <p id="countdown-text" class="countdown-text"></p>
+    </div>
+  </div>
+
+  <!-- ===== Pop-up: answer reveal when the game ends ===== -->
+  <div id="reveal-modal" class="modal" hidden>
+    <div class="reveal-card">
+      <div id="reveal-avatar" class="reveal-avatar"></div>
+      <p id="reveal-label" class="reveal-label"></p>
+      <h2 id="reveal-name" class="reveal-name"></h2>
+      <p id="reveal-details" class="reveal-details"></p>
+      <button id="reveal-continue" class="primary-button">Continue</button>
+    </div>
+  </div>
+
+  <!-- Small pop-up message at the top ("Copied!", "Already guessed") -->
+  <div id="toast" class="toast" hidden></div>
+
+  <!-- data.js must load first because game.js uses TOURNAMENTS from it -->
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

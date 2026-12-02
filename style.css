@@ -1,0 +1,534 @@
+/* =============================================================
+   style.css - look of the game
+   Theme: a hand-operated major championship scoreboard
+   ============================================================= */
+
+/* ----- Colors and fonts used everywhere ----- */
+:root {
+  --green-dark: #0b4d2c;      /* top bar, headings */
+  --green-mid: #1d6b40;       /* buttons */
+  --board-cream: #f7f3e8;     /* leaderboard background */
+  --board-line: #d9d2bf;      /* lines between rows */
+  --under-par-red: #c8102e;   /* golf scoreboards show under par in red */
+  --over-par-ink: #1f2a22;    /* even and over par in dark ink */
+  --hidden-gray: #b9b3a3;     /* hidden cells */
+  --page-bg: #eef1ec;
+  --text-main: #1f2a22;
+  --text-soft: #5b665e;
+  --wrong-red-bg: #fbe3e6;
+  --right-green-bg: #dff1e5;
+  --board-font: Georgia, "Times New Roman", serif;
+  --ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  display: flex;               /* column layout so the footer sits at the bottom */
+  flex-direction: column;
+  margin: 0;
+  background: var(--page-bg);
+  color: var(--text-main);
+  font-family: var(--ui-font);
+}
+
+/* ----- Top bar ----- */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: var(--green-dark);
+  color: white;
+}
+
+.game-title {
+  margin: 0;
+  font-family: var(--board-font);
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+}
+
+.icon-button {
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 50%;
+  background: transparent;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+/* ----- Main column ----- */
+.game-area {
+  flex: 1;
+  width: 100%;            /* fill the width (flex column + auto margins would shrink it) */
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 14px 14px 40px;
+}
+
+.puzzle-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  color: var(--text-soft);
+  font-size: 0.9rem;
+}
+
+.text-button {
+  border: none;
+  background: none;
+  color: var(--green-mid);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ----- Clue banner ----- */
+.clue-banner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.clue-item {
+  display: flex;
+  flex-direction: column;
+  padding: 8px 10px;
+  background: white;
+  border: 1px solid var(--board-line);
+  border-radius: 8px;
+}
+
+.clue-item-wide { grid-column: span 2; }
+
+.clue-heading {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+}
+
+.clue-value {
+  font-family: var(--board-font);
+  font-size: 1.15rem;
+  font-weight: bold;
+}
+
+/* A clue that hasn't been unlocked yet */
+.clue-value.is-locked { color: var(--hidden-gray); }
+
+/* A clue that just appeared gets a short highlight */
+.just-revealed { animation: reveal-flash 0.9s ease-out; }
+
+@keyframes reveal-flash {
+  from { background: #fff4b8; }
+  to { background: transparent; }
+}
+
+/* ----- Leaderboard ----- */
+.leaderboard {
+  background: var(--board-cream);
+  border: 3px solid var(--green-dark);
+  border-radius: 6px;
+  overflow: hidden;
+  font-family: var(--board-font);
+}
+
+/* Header and rows share the same 4 columns */
+.leaderboard-header,
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 48px 1fr 52px 64px;
+  align-items: center;
+  padding: 7px 10px;
+}
+
+.leaderboard-header {
+  background: var(--green-dark);
+  color: white;
+  font-family: var(--ui-font);
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.leaderboard-row {
+  border-top: 1px solid var(--board-line);
+  font-size: 1rem;
+}
+
+.leaderboard-row .row-score { text-align: right; font-weight: bold; }
+.leaderboard-row .row-country { font-family: var(--ui-font); font-size: 0.8rem; color: var(--text-soft); }
+
+.score-under { color: var(--under-par-red); }
+.score-over { color: var(--over-par-ink); }
+
+/* Hidden cells look like blank scoreboard tiles */
+.hidden-cell {
+  display: inline-block;
+  height: 0.9em;
+  border-radius: 3px;
+  background: var(--hidden-gray);
+  opacity: 0.55;
+}
+.hidden-name { width: 70%; }
+.hidden-short { width: 28px; }
+
+/* The winner's row stands out */
+.winner-row { background: #fff9e3; font-weight: bold; }
+.winner-row.is-solved { background: var(--right-green-bg); }
+
+/* Initials hint like "S. S." */
+.initials-hint { letter-spacing: 0.1em; color: var(--green-mid); }
+
+/* ----- Next clue text ----- */
+.next-clue-text {
+  margin: 10px 2px;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+  text-align: center;
+}
+
+/* ----- Guess box ----- */
+.guess-section {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.guess-input-wrapper {
+  position: relative;
+  flex: 1;
+}
+
+#guess-input {
+  width: 100%;
+  padding: 12px;
+  font-size: 1rem;
+  border: 2px solid var(--board-line);
+  border-radius: 8px;
+}
+
+#guess-input:focus { outline: none; border-color: var(--green-mid); }
+
+/* Autocomplete dropdown */
+.suggestion-list {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  background: white;
+  border: 1px solid var(--board-line);
+  border-radius: 8px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.suggestion-list li {
+  padding: 10px 12px;
+  cursor: pointer;
+}
+
+.suggestion-list li.is-active,
+.suggestion-list li:hover { background: var(--right-green-bg); }
+
+.suggestion-list li.is-already-guessed { color: var(--hidden-gray); text-decoration: line-through; }
+
+/* ----- Buttons ----- */
+.primary-button,
+.secondary-button {
+  padding: 12px 18px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.primary-button { border: none; background: var(--green-mid); color: white; }
+.primary-button:hover { background: var(--green-dark); }
+.secondary-button { border: 2px solid var(--green-mid); background: white; color: var(--green-mid); }
+
+/* ----- "Did you mean…?" panel ----- */
+.did-you-mean {
+  margin-top: 10px;
+  padding: 12px;
+  background: #fff9e3;
+  border: 1px solid #ecd98a;
+  border-radius: 10px;
+}
+.did-you-mean-title { margin: 0 0 8px; font-weight: 600; }
+.did-you-mean-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.did-you-mean-buttons button { padding: 8px 12px; font-size: 0.92rem; }
+
+/* ----- Guess dots ----- */
+.guess-dots {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  margin: 14px 0 6px;
+}
+
+.guess-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--board-line);
+  background: white;
+}
+.guess-dot.is-wrong { background: var(--under-par-red); border-color: var(--under-par-red); }
+.guess-dot.is-right { background: var(--green-mid); border-color: var(--green-mid); }
+
+/* ----- Guess history ----- */
+.guess-history {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+
+.guess-history li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: var(--wrong-red-bg);
+}
+.guess-history li.is-correct { background: var(--right-green-bg); font-weight: bold; }
+
+/* ----- End of game panel ----- */
+.end-panel {
+  margin-top: 14px;
+  padding: 16px;
+  text-align: center;
+  background: white;
+  border: 1px solid var(--board-line);
+  border-radius: 10px;
+}
+.end-message { margin: 0 0 6px; font-family: var(--board-font); font-size: 1.3rem; font-weight: bold; }
+.end-note { margin: 0 0 14px; color: var(--text-soft); }
+.end-buttons { display: flex; justify-content: center; gap: 10px; }
+
+/* ----- Pop-ups ----- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+/* The hidden attribute must win over display:flex above */
+.top-bar[hidden], .game-area[hidden], .start-screen[hidden], .modal[hidden], .end-panel[hidden], .toast[hidden], .suggestion-list[hidden], .guess-section[hidden], .did-you-mean[hidden] { display: none; }
+
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  padding: 22px;
+  background: white;
+  border-radius: 12px;
+  max-height: calc(100vh - 32px);   /* tall pop-ups scroll inside the card */
+  overflow-y: auto;
+}
+.modal-card h2 { margin-top: 0; font-family: var(--board-font); color: var(--green-dark); }
+
+.modal-close {
+  position: sticky;        /* stays visible while the pop-up scrolls */
+  top: 0;
+  float: right;
+  margin: -12px -8px 0 0;
+  border: none;
+  background: none;
+  font-size: 1.6rem;
+  cursor: pointer;
+  color: var(--text-soft);
+}
+
+.clue-order-list li { margin-bottom: 4px; }
+
+/* ----- Answer reveal card ----- */
+.reveal-card {
+  width: 100%;
+  max-width: 340px;
+  padding: 28px 22px 22px;
+  text-align: center;
+  background: var(--board-cream);
+  border: 3px solid var(--green-dark);
+  border-radius: 16px;
+}
+
+/* Pops up slightly bigger, then settles */
+.reveal-card.is-popping { animation: reveal-pop 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+
+@keyframes reveal-pop {
+  0% { transform: scale(0.6) translateY(30px); opacity: 0; }
+  70% { transform: scale(1.06) translateY(0); opacity: 1; }
+  100% { transform: scale(1); }
+}
+
+/* Circle with the winner's initials */
+.reveal-avatar {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--green-dark);
+  color: white;
+  font-family: var(--board-font);
+  font-size: 2.2rem;
+  font-weight: bold;
+  box-shadow: 0 0 0 5px #d4af37;      /* gold ring for a win */
+}
+.reveal-avatar.is-loss { box-shadow: 0 0 0 5px var(--hidden-gray); }
+
+.reveal-label { margin: 0; color: var(--text-soft); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.reveal-name { margin: 4px 0 6px; font-family: var(--board-font); font-size: 1.7rem; color: var(--green-dark); }
+.reveal-details { margin: 0 0 18px; color: var(--text-main); }
+
+/* ----- Stats ----- */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.stat-box { display: flex; flex-direction: column; }
+.stat-number { font-size: 1.6rem; font-weight: bold; font-family: var(--board-font); }
+.stat-label { font-size: 0.72rem; color: var(--text-soft); }
+
+.distribution-bars { display: flex; flex-direction: column; gap: 4px; }
+.distribution-row { display: flex; align-items: center; gap: 6px; font-size: 0.85rem; }
+.distribution-row .bar {
+  min-width: 22px;
+  padding: 2px 6px;
+  text-align: right;
+  color: white;
+  background: var(--text-soft);
+  border-radius: 3px;
+}
+.distribution-row .bar.is-today { background: var(--green-mid); }
+.countdown-text { margin-top: 14px; text-align: center; color: var(--text-soft); }
+
+/* ----- Toast message ----- */
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 30;
+  padding: 10px 16px;
+  background: var(--text-main);
+  color: white;
+  border-radius: 8px;
+  font-size: 0.9rem;
+}
+
+/* ----- Small phones ----- */
+@media (max-width: 380px) {
+  .leaderboard-header, .leaderboard-row { grid-template-columns: 40px 1fr 42px 54px; font-size: 0.92rem; }
+  .guess-section { flex-direction: column; }
+}
+
+/* ----- Start page ----- */
+.start-screen {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: var(--page-bg);
+}
+.start-card {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+.start-flag { font-size: 3rem; margin-bottom: 4px; }
+.start-title {
+  margin: 0 0 12px;
+  font-family: var(--board-font);
+  font-size: 2.6rem;
+  letter-spacing: 0.02em;
+  color: var(--green-dark);
+}
+.start-tagline { margin: 0 0 4px; font-size: 1.25rem; font-weight: 600; }
+.start-subtitle { margin: 0 0 28px; font-size: 1.05rem; color: var(--text-soft); }
+.start-play-button {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  margin: 0 auto 12px;
+  padding: 14px 0;
+  border: none;
+  border-radius: 999px;
+  background: var(--green-dark);
+  color: white;
+  font-size: 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.start-play-button:hover { background: var(--green-mid); }
+/* Same size and shape as Play, but a muted outline look */
+.start-secondary-button {
+  display: block;
+  width: 100%;
+  max-width: 220px;
+  margin: 0 auto 12px;
+  padding: 14px 0;
+  border: 1px solid var(--board-line);
+  border-radius: 999px;
+  background: white;
+  color: var(--text-soft);
+  font-size: 1.15rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.start-secondary-button:hover { background: var(--board-cream); }
+.start-secondary-button:last-of-type { margin-bottom: 36px; }
+.start-info {
+  padding-top: 18px;
+  border-top: 1px solid var(--board-line);
+}
+.start-date { margin: 0; font-family: var(--board-font); font-size: 1.15rem; font-weight: bold; }
+.start-puzzle-number { margin: 2px 0 8px; color: var(--text-soft); font-size: 0.95rem; }
+.start-byline { margin: 0; color: var(--text-soft); font-size: 0.9rem; font-style: italic; }
+
+/* TEMPORARY: holds the home and help buttons side by side */
+.top-bar-left { display: flex; gap: 6px; }
+
+/* ----- Footer links ----- */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 16px;
+  margin-top: auto;
+  padding: 16px;
+}
+.footer-link {
+  border: none;
+  background: none;
+  padding: 2px 0;
+  color: var(--hidden-gray);
+  font-size: 0.75rem;
+  font-family: var(--ui-font);
+  cursor: pointer;
+}
+.footer-link:hover { color: var(--text-soft); text-decoration: underline; }
+
+/* Section headings inside text pop-ups (FAQ, Terms) */
+.modal-heading { margin: 18px 0 4px; font-size: 1rem; color: var(--green-dark); }
+.modal-updated { margin: -6px 0 0; color: var(--text-soft); font-size: 0.85rem; }
+.modal-card ul { padding-left: 20px; }
