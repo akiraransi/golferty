@@ -1,6 +1,6 @@
 # Golferty
 
-A daily golf guessing game. Inspired by Wordle. Guess the winner of a men's major and the honorary 5th major “The Players Championship” from its final leaderboard in 5 guesses.
+A daily golf leaderboard guessing game. Inspired by Wordle. Guess the winner of a men's major and the honorary 5th major “The Players Championship” from its final leaderboard in 5 guesses.
 
 **Play it here:** https://akiraransi.github.io/golferty/
 
